@@ -13,7 +13,6 @@ short_description: Static URL phishing detection with XGBoost/MLflow, SHAP XAI, 
 
 **PhishGuard AI** is a CPU-friendly, explainable machine learning web application that classifies URLs as **Legitimate** or **Potential Phishing** using static lexical and structural URL features—without ever visiting, resolving, or executing suspicious websites.
 
-Built for **Cloud Product and Platform Engineering (`21IPE315P`)**.
 
 ---
 
