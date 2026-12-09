@@ -1,0 +1,130 @@
+{
+  "total_records": 235362,
+  "unique_domains": 157349,
+  "class_distribution": [
+    {
+      "is_phishing": 1,
+      "class_name": "Phishing",
+      "url_count": 100512,
+      "percentage": 42.71
+    },
+    {
+      "is_phishing": 0,
+      "class_name": "Legitimate",
+      "url_count": 134850,
+      "percentage": 57.29
+    }
+  ],
+  "url_length_stats": [
+    {
+      "class_name": "Phishing",
+      "min_len": 14.0,
+      "avg_len": 45.87,
+      "std_len": 45.87,
+      "p50_len": 34.0,
+      "p90_len": 80.0,
+      "max_len": 1769.0
+    },
+    {
+      "class_name": "Legitimate",
+      "min_len": 16.0,
+      "avg_len": 27.23,
+      "std_len": 4.82,
+      "p50_len": 27.0,
+      "p90_len": 34.0,
+      "max_len": 58.0
+    }
+  ],
+  "protocol_stats": [
+    {
+      "protocol": "HTTPS",
+      "total_urls": 183728,
+      "phishing_count": 48878,
+      "phishing_rate_pct": 26.6
+    },
+    {
+      "protocol": "HTTP",
+      "total_urls": 51634,
+      "phishing_count": 51634,
+      "phishing_rate_pct": 100.0
+    }
+  ],
+  "top_tlds": [
+    {
+      "tld": "com",
+      "total_urls": 112387,
+      "phishing_count": 43602,
+      "phishing_rate_pct": 38.8
+    },
+    {
+      "tld": "org",
+      "total_urls": 18792,
+      "phishing_count": 2268,
+      "phishing_rate_pct": 12.07
+    },
+    {
+      "tld": "net",
+      "total_urls": 7076,
+      "phishing_count": 3078,
+      "phishing_rate_pct": 43.5
+    },
+    {
+      "tld": "app",
+      "total_urls": 6467,
+      "phishing_count": 6327,
+      "phishing_rate_pct": 97.84
+    },
+    {
+      "tld": "uk",
+      "total_urls": 6395,
+      "phishing_count": 322,
+      "phishing_rate_pct": 5.04
+    },
+    {
+      "tld": "co",
+      "total_urls": 5408,
+      "phishing_count": 4950,
+      "phishing_rate_pct": 91.53
+    },
+    {
+      "tld": "io",
+      "total_urls": 4173,
+      "phishing_count": 3741,
+      "phishing_rate_pct": 89.65
+    },
+    {
+      "tld": "de",
+      "total_urls": 3994,
+      "phishing_count": 684,
+      "phishing_rate_pct": 17.13
+    },
+    {
+      "tld": "ru",
+      "total_urls": 3870,
+      "phishing_count": 2978,
+      "phishing_rate_pct": 76.95
+    },
+    {
+      "tld": "au",
+      "total_urls": 2979,
+      "phishing_count": 373,
+      "phishing_rate_pct": 12.52
+    }
+  ],
+  "host_type_stats": [
+    {
+      "host_type": "Domain Hostname",
+      "total_urls": 234756,
+      "phishing_rate_pct": 42.56,
+      "avg_keywords": 0.04,
+      "avg_entropy": 3.958
+    },
+    {
+      "host_type": "IP Hostname",
+      "total_urls": 606,
+      "phishing_rate_pct": 100.0,
+      "avg_keywords": 1.917,
+      "avg_entropy": 4.826
+    }
+  ]
+}

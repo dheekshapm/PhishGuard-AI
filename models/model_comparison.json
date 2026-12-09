@@ -1,0 +1,366 @@
+{
+  "generated_at": "2026-12-09T12:42:43.744325+00:00",
+  "dataset_version_sha256_prefix": "a236549cd369cd80",
+  "champion_model": "DecisionTree",
+  "registered_model_version": "1",
+  "models": [
+    {
+      "model_name": "LogisticRegression",
+      "mlflow_run_id": "55dd1b6eec9b4e75b5ca9fbf045f141e",
+      "params": {
+        "C": 1.0,
+        "max_iter": 1000,
+        "scaler": "StandardScaler"
+      },
+      "training_time_sec": 0.7006,
+      "validation_metrics": {
+        "accuracy": 0.994256,
+        "precision": 0.999607,
+        "recall": 0.987131,
+        "f1_score": 0.99333,
+        "roc_auc": 0.997181,
+        "brier_score": 0.005297,
+        "false_positive_rate": 0.000297,
+        "false_negative_rate": 0.012869,
+        "tn": 20218,
+        "fp": 6,
+        "fn": 199,
+        "tp": 15264,
+        "inference_time_sec": 0.012218,
+        "inference_ms_per_1k": 0.3424
+      },
+      "top_features": [
+        [
+          "num_slashes",
+          0.387258
+        ],
+        [
+          "is_https",
+          0.205084
+        ],
+        [
+          "hostname_length",
+          0.072684
+        ],
+        [
+          "alpha_ratio",
+          0.069647
+        ],
+        [
+          "path_length",
+          0.056168
+        ],
+        [
+          "url_length",
+          0.043905
+        ],
+        [
+          "hostname_entropy",
+          0.025135
+        ],
+        [
+          "num_subdomains",
+          0.022317
+        ],
+        [
+          "url_entropy",
+          0.021449
+        ],
+        [
+          "suspicious_keyword_count",
+          0.019333
+        ]
+      ]
+    },
+    {
+      "model_name": "DecisionTree",
+      "mlflow_run_id": "ef71bd744a1143b0b304425b186f1201",
+      "params": {
+        "max_depth": 14,
+        "min_samples_leaf": 5
+      },
+      "training_time_sec": 0.6397,
+      "validation_metrics": {
+        "accuracy": 0.995881,
+        "precision": 0.998828,
+        "recall": 0.991658,
+        "f1_score": 0.99523,
+        "roc_auc": 0.997773,
+        "brier_score": 0.003902,
+        "false_positive_rate": 0.00089,
+        "false_negative_rate": 0.008342,
+        "tn": 20206,
+        "fp": 18,
+        "fn": 129,
+        "tp": 15334,
+        "inference_time_sec": 0.010618,
+        "inference_ms_per_1k": 0.2975
+      },
+      "top_features": [
+        [
+          "is_https",
+          0.514281
+        ],
+        [
+          "num_slashes",
+          0.457236
+        ],
+        [
+          "url_length",
+          0.014806
+        ],
+        [
+          "num_dots",
+          0.006418
+        ],
+        [
+          "alpha_ratio",
+          0.001827
+        ],
+        [
+          "num_digits",
+          0.001689
+        ],
+        [
+          "digit_ratio",
+          0.001446
+        ],
+        [
+          "num_hyphens",
+          0.000657
+        ],
+        [
+          "tld_length",
+          0.00041
+        ],
+        [
+          "url_entropy",
+          0.00035
+        ]
+      ]
+    },
+    {
+      "model_name": "RandomForest",
+      "mlflow_run_id": "6a6ea0c21fb649c897cd665da1f9a965",
+      "params": {
+        "n_estimators": 80,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1,
+        "max_depth": 12
+      },
+      "training_time_sec": 47.8679,
+      "validation_metrics": {
+        "accuracy": 0.995825,
+        "precision": 0.999283,
+        "recall": 0.991075,
+        "f1_score": 0.995162,
+        "roc_auc": 0.998252,
+        "brier_score": 0.004553,
+        "false_positive_rate": 0.000544,
+        "false_negative_rate": 0.008925,
+        "tn": 20213,
+        "fp": 11,
+        "fn": 138,
+        "tp": 15325,
+        "inference_time_sec": 0.116354,
+        "inference_ms_per_1k": 3.2604
+      },
+      "top_features": [
+        [
+          "is_https",
+          0.41247
+        ],
+        [
+          "path_length",
+          0.159789
+        ],
+        [
+          "num_slashes",
+          0.143103
+        ],
+        [
+          "digit_ratio",
+          0.063058
+        ],
+        [
+          "url_length",
+          0.051134
+        ],
+        [
+          "num_digits",
+          0.044807
+        ],
+        [
+          "url_entropy",
+          0.034611
+        ],
+        [
+          "alpha_ratio",
+          0.025036
+        ],
+        [
+          "num_subdomains",
+          0.014378
+        ],
+        [
+          "num_dots",
+          0.013227
+        ]
+      ]
+    },
+    {
+      "model_name": "LinearSVM_Calibrated",
+      "mlflow_run_id": "a2f211b7685e427d9c039e324ba8f687",
+      "params": {
+        "base_estimator": "LinearSVC",
+        "C": 1.0,
+        "calibration": "sigmoid_cv3"
+      },
+      "training_time_sec": 9.2709,
+      "validation_metrics": {
+        "accuracy": 0.993415,
+        "precision": 0.998625,
+        "recall": 0.986161,
+        "f1_score": 0.992353,
+        "roc_auc": 0.996816,
+        "brier_score": 0.005828,
+        "false_positive_rate": 0.001038,
+        "false_negative_rate": 0.013839,
+        "tn": 20203,
+        "fp": 21,
+        "fn": 214,
+        "tp": 15249,
+        "inference_time_sec": 0.026835,
+        "inference_ms_per_1k": 0.752
+      },
+      "top_features": [
+        [
+          "num_digits",
+          0.355858
+        ],
+        [
+          "num_slashes",
+          0.198592
+        ],
+        [
+          "digit_ratio",
+          0.09296
+        ],
+        [
+          "is_https",
+          0.087216
+        ],
+        [
+          "num_query_params",
+          0.061143
+        ],
+        [
+          "path_length",
+          0.032121
+        ],
+        [
+          "alpha_ratio",
+          0.024688
+        ],
+        [
+          "percent_encoding_count",
+          0.022573
+        ],
+        [
+          "hostname_length",
+          0.021873
+        ],
+        [
+          "url_length",
+          0.0162
+        ]
+      ]
+    },
+    {
+      "model_name": "XGBoost",
+      "mlflow_run_id": "185f6c1c06bb40de8cdf54ce5b151747",
+      "params": {
+        "subsample": 0.8,
+        "n_estimators": 200,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "colsample_bytree": 0.8
+      },
+      "training_time_sec": 28.5191,
+      "validation_metrics": {
+        "accuracy": 0.995713,
+        "precision": 0.998632,
+        "recall": 0.991463,
+        "f1_score": 0.995035,
+        "roc_auc": 0.998483,
+        "brier_score": 0.003786,
+        "false_positive_rate": 0.001038,
+        "false_negative_rate": 0.008537,
+        "tn": 20203,
+        "fp": 21,
+        "fn": 132,
+        "tp": 15331,
+        "inference_time_sec": 0.075091,
+        "inference_ms_per_1k": 2.1041
+      },
+      "top_features": [
+        [
+          "is_https",
+          0.39031
+        ],
+        [
+          "path_length",
+          0.387137
+        ],
+        [
+          "num_slashes",
+          0.169979
+        ],
+        [
+          "num_digits",
+          0.018425
+        ],
+        [
+          "num_subdomains",
+          0.005154
+        ],
+        [
+          "url_length",
+          0.005139
+        ],
+        [
+          "num_dots",
+          0.004856
+        ],
+        [
+          "digit_ratio",
+          0.004231
+        ],
+        [
+          "hostname_length",
+          0.003829
+        ],
+        [
+          "tld_length",
+          0.00298
+        ]
+      ]
+    }
+  ],
+  "champion_test_metrics": {
+    "accuracy": 0.995954,
+    "precision": 0.998849,
+    "recall": 0.991595,
+    "f1_score": 0.995209,
+    "roc_auc": 0.996758,
+    "brier_score": 0.003874,
+    "false_positive_rate": 0.00084,
+    "false_negative_rate": 0.008405,
+    "tn": 20210,
+    "fp": 17,
+    "fn": 125,
+    "tp": 14747,
+    "inference_time_sec": 0.00894,
+    "inference_ms_per_1k": 0.2547
+  }
+}

@@ -1,0 +1,57 @@
+# Local Jenkins CI/CD Setup Guide – PhishGuard AI
+
+## 1. Prerequisites
+- Java 17 or 21 LTS installed (verified on this system: OpenJDK 21)
+- Python 3.11+ installed and available on `PATH`
+- Docker Desktop running (required for Stage 8: Docker Image Build)
+- Git installed
+
+---
+
+## 2. Install & Start Jenkins Locally (Windows / macOS / Linux)
+
+### Option A: Official Jenkins LTS WAR (Recommended for University Evaluation)
+1. Download `jenkins.war` from `https://www.jenkins.io/download/`.
+2. Start Jenkins:
+   ```powershell
+   java -jar jenkins.war --httpPort=8080
+   ```
+3. Open `http://localhost:8080`, enter the initial admin password from the console log, and install **Suggested Plugins** (includes Git, Pipeline, JUnit).
+
+### Option B: Dockerized Jenkins
+```bash
+docker run -d --name phishguard-jenkins -p 8080:8080 -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home jenkins/jenkins:lts-jdk21
+```
+
+---
+
+## 3. Configure Required Jenkins Credentials (No Hardcoded Secrets)
+1. In Jenkins UI, go to **Manage Jenkins -> Credentials -> System -> Global credentials (unrestricted) -> Add Credentials**.
+2. Add two **Secret text** credentials:
+   - **ID:** `HF_TOKEN` | **Secret:** Your Hugging Face User Access Token (`Write` permission)
+   - **ID:** `HF_SPACE_ID` | **Secret:** `<your-hf-username>/phishguard-ai`
+
+---
+
+## 4. Create the Pipeline Job
+1. Click **New Item -> Pipeline**, name it `PhishGuard-AI-Pipeline`, and click **OK**.
+2. Under **Pipeline**, set **Definition** to **Pipeline script from SCM**.
+3. Select **SCM: Git**, enter your GitHub repository URL (or local repo path for testing), set branch specifier to `*/main`, and keep **Script Path** as `Jenkinsfile`.
+4. Save and click **Build Now**.
+
+---
+
+## 5. Pipeline Stages Overview (`Jenkinsfile`)
+1. **Source Code Checkout** (`checkout scm`)
+2. **Environment Setup** (isolated `.venv-ci`)
+3. **Dependency Installation** (`requirements-dev.txt`)
+4. **Code Quality & Security Checks** (`ruff check`, `bandit -r src app.py -ll`)
+5. **Unit Testing** (`pytest` unit suite with JUnit XML output)
+6. **Integration Testing** (`pytest` ETL, PySpark, MLflow, and UI handler tests)
+7. **Model Artifact Validation** (verifies `models/champion_pipeline.joblib` and `models/model_metadata.json`)
+8. **Docker Image Build** (`docker build -t phishguard-ai:<BUILD_NUMBER> .`)
+9. **Deployment Preparation** (stages lean `dist_hf/` bundle)
+10. **Deploy to Hugging Face Spaces (Approved)** (requires manual Jenkins `input` approval on `main` branch + `HF_TOKEN` / `HF_SPACE_ID` credentials)
+
+> **Verification Note:** Do not mark the Jenkins pipeline as executed/passed until you actually run a build inside your local Jenkins instance and observe all stages pass.

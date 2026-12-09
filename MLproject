@@ -1,0 +1,10 @@
+name: PhishGuard-AI
+
+entry_points:
+  etl:
+    command: "python scripts/run_phase1.py"
+  train:
+    parameters:
+      tracking_uri: {type: string, default: "sqlite:///mlruns.db"}
+      experiment_name: {type: string, default: "PhishGuard-AI-URL-Classification"}
+    command: "python scripts/run_train.py --tracking-uri {tracking_uri} --experiment-name {experiment_name}"

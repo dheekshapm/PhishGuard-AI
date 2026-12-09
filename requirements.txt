@@ -1,0 +1,12 @@
+# Lean runtime dependencies for Gradio app & Hugging Face Spaces inference
+# Excludes PySpark, MLflow, pytest, and linters to keep startup fast and image small.
+gradio>=4.44.0,<6.0.0
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+xgboost>=2.1.0
+joblib>=1.4.0
+plotly>=5.24.0
+matplotlib>=3.9.0
+shap>=0.46.0
+python-dotenv>=1.0.1

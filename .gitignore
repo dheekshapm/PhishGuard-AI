@@ -1,0 +1,42 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Raw & Large Processed Datasets (reproducible via scripts)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.parquet
+
+# Local Databases & MLflow Runtime Artifacts
+data/*.db
+mlruns/
+mlruns.db
+mlartifacts/
+*.sqlite
+*.sqlite3
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+spark-warehouse/
+derby.log
+metastore_db/

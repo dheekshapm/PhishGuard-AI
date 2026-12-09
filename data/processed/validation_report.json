@@ -1,0 +1,59 @@
+{
+  "executed_at": "2026-12-09T12:35:24.586191+00:00",
+  "dataset": {
+    "dataset_id": 967,
+    "dataset_name": "PhiUSIIL Phishing URL (Website)",
+    "source_url": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset",
+    "license": "CC BY 4.0",
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "label_mapping": "UCI label=0 -> is_phishing=1 (phishing); UCI label=1 -> is_phishing=0 (legitimate)"
+  },
+  "counts": {
+    "raw_rows": 235795,
+    "sampled_input_rows": 235795,
+    "missing_removed": 0,
+    "invalid_label_removed": 0,
+    "invalid_url_removed": 8,
+    "conflicting_rows_removed": 0,
+    "duplicate_rows_removed": 425,
+    "cleaned_rows": 235362,
+    "unique_domain_groups": 157349,
+    "feature_count": 27,
+    "null_feature_cells": 0,
+    "domain_overlap_across_splits": 0
+  },
+  "cleaned_class_distribution": {
+    "phishing_1": 100512,
+    "legitimate_0": 134850,
+    "phishing_rate": 0.4271
+  },
+  "splits": {
+    "train": {
+      "rows": 164576,
+      "phishing_1": 70177,
+      "legitimate_0": 94399,
+      "phishing_rate": 0.4264,
+      "unique_domains": 110330
+    },
+    "val": {
+      "rows": 35687,
+      "phishing_1": 15463,
+      "legitimate_0": 20224,
+      "phishing_rate": 0.4333,
+      "unique_domains": 22678
+    },
+    "test": {
+      "rows": 35099,
+      "phishing_1": 14872,
+      "legitimate_0": 20227,
+      "phishing_rate": 0.4237,
+      "unique_domains": 24341
+    }
+  },
+  "outputs": {
+    "cleaned_parquet": "C:\\Users\\DHEEKSHA\\.gemini\\antigravity\\scratch\\PhishGuard-AI\\data\\processed\\cleaned_urls.parquet",
+    "train_parquet": "C:\\Users\\DHEEKSHA\\.gemini\\antigravity\\scratch\\PhishGuard-AI\\data\\processed\\train.parquet",
+    "val_parquet": "C:\\Users\\DHEEKSHA\\.gemini\\antigravity\\scratch\\PhishGuard-AI\\data\\processed\\val.parquet",
+    "test_parquet": "C:\\Users\\DHEEKSHA\\.gemini\\antigravity\\scratch\\PhishGuard-AI\\data\\processed\\test.parquet"
+  }
+}
