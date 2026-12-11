@@ -3,10 +3,13 @@ title: PhishGuard AI
 emoji: 🛡️
 colorFrom: blue
 colorTo: indigo
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 6.33.0
+python_version: "3.12"
+app_file: app.py
+license: mit
 pinned: false
-short_description: Static URL phishing detection with XGBoost/MLflow, SHAP XAI, and SQLite analytics
+short_description: Static URL phishing detection with DecisionTree/SHAP XAI and SQLite analytics
 ---
 
 # PhishGuard AI – Cloud-Native Intelligent Phishing Detection & Threat Analysis

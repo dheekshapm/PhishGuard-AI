@@ -7,6 +7,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# ZeroGPU requires `spaces` to be imported before Gradio/ML frameworks when available
+try:
+    import spaces
+except ImportError:
+    spaces = None
+
 import gradio as gr
 import pandas as pd
 
@@ -33,6 +39,15 @@ from src.ui_helpers import (
     build_trends_chart,
     load_model_performance_bundle,
 )
+
+
+def _zerogpu_startup_probe() -> None:
+    """Register optional ZeroGPU startup probe without moving CPU inference onto GPU."""
+    return
+
+
+if spaces is not None:
+    _zerogpu_startup_probe = spaces.GPU(duration=5)(_zerogpu_startup_probe)
 
 CUSTOM_CSS = """
 .gradio-container {
@@ -542,8 +557,8 @@ Phishing URLs serve as the primary delivery vector for credential harvesting, MF
 
 if __name__ == "__main__":
     app = create_app()
-    host = os.getenv("APP_HOST", "127.0.0.1")
-    port = int(os.getenv("APP_PORT", "7860"))
+    host = os.getenv("APP_HOST") or os.getenv("GRADIO_SERVER_NAME") or None
+    port = int(os.getenv("APP_PORT") or os.getenv("GRADIO_SERVER_PORT") or "7860")
     app.launch(
         server_name=host,
         server_port=port,

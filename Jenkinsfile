@@ -164,19 +164,23 @@ pipeline {
                     if (isUnix()) {
                         sh """
                             set -e
+                            rm -rf dist_hf
                             mkdir -p dist_hf/data/processed
-                            cp app.py requirements.txt Dockerfile README.md LICENSE dist_hf/
+                            cp app.py requirements.txt README.md LICENSE dist_hf/
                             cp -r src models assets dist_hf/
+                            rm -rf dist_hf/src/__pycache__
                             cp data/processed/*.json dist_hf/data/processed/
+                            . ${VENV_DIR}/bin/activate
+                            python -c "from pathlib import Path; root=Path('dist_hf'); forbidden=['.env','.venv','Dockerfile','mlruns.db','data/raw']; assert all(not (root/p).exists() for p in forbidden); assert not list(root.rglob('*.db')) and not list(root.rglob('*.parquet')) and not list(root.rglob('__pycache__')); assert (root/'app.py').exists() and (root/'models/champion_pipeline.joblib').exists()"
                         """
                     } else {
                         bat """
-                            if not exist dist_hf\\data\\processed (mkdir dist_hf\\data\\processed || exit /b 1)
+                            if exist dist_hf (rmdir /s /q dist_hf || exit /b 1)
+                            mkdir dist_hf\\data\\processed
+                            if errorlevel 1 exit /b %errorlevel%
                             copy app.py dist_hf\\
                             if errorlevel 1 exit /b %errorlevel%
                             copy requirements.txt dist_hf\\
-                            if errorlevel 1 exit /b %errorlevel%
-                            copy Dockerfile dist_hf\\
                             if errorlevel 1 exit /b %errorlevel%
                             copy README.md dist_hf\\
                             if errorlevel 1 exit /b %errorlevel%
@@ -184,11 +188,16 @@ pipeline {
                             if errorlevel 1 exit /b %errorlevel%
                             xcopy /E /I /Y src dist_hf\\src
                             if errorlevel 1 exit /b %errorlevel%
+                            if exist dist_hf\\src\\__pycache__ (rmdir /s /q dist_hf\\src\\__pycache__ || exit /b 1)
                             xcopy /E /I /Y models dist_hf\\models
                             if errorlevel 1 exit /b %errorlevel%
                             xcopy /E /I /Y assets dist_hf\\assets
                             if errorlevel 1 exit /b %errorlevel%
                             copy data\\processed\\*.json dist_hf\\data\\processed\\
+                            if errorlevel 1 exit /b %errorlevel%
+                            call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
+                            python -c "from pathlib import Path; root=Path('dist_hf'); forbidden=['.env','.venv','Dockerfile','mlruns.db','data/raw']; assert all(not (root/p).exists() for p in forbidden); assert not list(root.rglob('*.db')) and not list(root.rglob('*.parquet')) and not list(root.rglob('__pycache__')); assert (root/'app.py').exists() and (root/'models/champion_pipeline.joblib').exists()"
                             if errorlevel 1 exit /b %errorlevel%
                         """
                     }
@@ -239,13 +248,13 @@ pipeline {
                             sh """
                                 set -e
                                 . ${VENV_DIR}/bin/activate
-                                python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', commit_message='CI/CD Deploy Build ${IMAGE_TAG}')"
+                                python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', delete_patterns=['Dockerfile', '*.db', '*.parquet'], commit_message='CI/CD Deploy Gradio Space Build ${IMAGE_TAG}')"
                             """
                         } else {
                             bat """
                                 call ${VENV_DIR}\\Scripts\\activate.bat
                                 if errorlevel 1 exit /b %errorlevel%
-                                python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', commit_message='CI/CD Deploy Build ${IMAGE_TAG}')"
+                                python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', delete_patterns=['Dockerfile', '*.db', '*.parquet'], commit_message='CI/CD Deploy Gradio Space Build ${IMAGE_TAG}')"
                                 if errorlevel 1 exit /b %errorlevel%
                             """
                         }

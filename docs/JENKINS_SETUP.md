@@ -50,9 +50,9 @@ docker run -d --name phishguard-jenkins -p 8080:8080 -p 50000:50000 \
 5. **Unit Testing** (`pytest` unit suite with JUnit XML output)
 6. **Integration Testing** (`pytest` ETL, PySpark, MLflow, and UI handler tests)
 7. **Model Artifact Validation** (verifies `models/champion_pipeline.joblib`, `models/model_metadata.json`, and sample inference)
-8. **Docker Image Build** (`docker build -t phishguard-ai:<BUILD_NUMBER> .`)
-9. **Deployment Preparation** (stages lean `dist_hf/` bundle)
+8. **Docker Image Build** (`docker build -t phishguard-ai:<BUILD_NUMBER> .` — retained for local containerization & CPPE demonstration)
+9. **Deployment Preparation** (stages clean Gradio Space `dist_hf/` bundle excluding `Dockerfile`, `.env`, `.venv`, `.db`, `.parquet`, raw data, and `__pycache__`)
 10. **Dependency Security Audit Gate** (`pip check`, `pip-audit`, and `pip-audit -r dist_hf/requirements.txt` blocking deployment on any vulnerabilities)
-11. **Deploy to Hugging Face Spaces (Approved)** (requires manual Jenkins `input` approval on `main` branch + `HF_TOKEN` / `HF_SPACE_ID` credentials)
+11. **Deploy to Hugging Face Spaces (Approved)** (requires manual Jenkins `input` approval on `main` branch + `HF_TOKEN` / `HF_SPACE_ID` credentials; uploads Gradio Space bundle and removes stale `Dockerfile`/`*.db`/`*.parquet` from Space)
 
 > **Verification Note:** Do not mark the Jenkins pipeline as executed/passed until you actually run a build inside your local Jenkins instance and observe all stages pass.

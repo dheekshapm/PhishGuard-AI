@@ -28,7 +28,7 @@
 
 ## 2. Static Code Quality, Dependency Security & Performance Checks
 - **Linting (`ruff check src app.py tests`):** `PASS` (0 errors).
-- **Security Scan (`bandit -r src app.py -ll`):** `PASS` (0 Medium/High issues across 3,102 lines scanned).
+- **Security Scan (`bandit -r src app.py -ll`):** `PASS` (0 Medium/High issues across 3,111 lines scanned).
 - **Dependency Compatibility (`pip check`):** `PASS` (`No broken requirements found` in `.venv`, isolated test venv, and Docker runtime).
 - **Dependency Security Audit (`pip-audit` & `pip-audit -r requirements.txt`):** **0 remaining findings** on remediated packages (`gradio` `5.50.0 -> 6.33.0`, `pillow` `11.3.0 -> 13.0.0`, `starlette` `0.52.1 -> 1.10.0`, `scikit-learn==1.8.0` preserved, `pandas==2.3.3`); **4 unpatched upstream findings** newly reported (`2026-12-11`) in transitive dependency `orjson==3.13.0` (`PYSEC-2026-4403`, `PYSEC-2026-4404`, `PYSEC-2026-4405`, `PYSEC-2026-4406`, latest PyPI version, no fix version released yet; not suppressed).
 - **Inference Performance (Measured on Champion `DecisionTree` over `35,099` untouched test URLs):** `0.00894 s` total (`0.2547 ms / 1,000 URLs`).
@@ -46,4 +46,4 @@
 | Gradio App Initialization & Real Champion Inference | **PASS** | `create_app()` + `SHAP TreeExplainer` verified (`Legitimate` / `Phishing` single-URL predictions) |
 | Docker Image Build & Container Verification | **PASS** | `phishguard-ai:remediated` built on `python:3.12-slim`; `HEALTHCHECK` `healthy`, HTTP `200`, container `pip check`, and inference verified |
 | Jenkins Pipeline Execution (`Jenkinsfile`) | **NOT TESTED** | 11-stage `Jenkinsfile` updated (hardened Windows `bat` error propagation + Stage 10 `pip-audit` gate); requires live Jenkins controller execution |
-| Hugging Face Space Deployment | **NOT TESTED** | Deployment assets/config ready; withheld pending explicit user approval |
+| Hugging Face Space Deployment | **NOT TESTED** | Gradio ZeroGPU Space bundle (`sdk: gradio`, `sdk_version: 6.33.0`, `python_version: "3.12"`, `app_file: app.py`) verified locally; deployment withheld due to Stage 10 `orjson` audit gate and pending user approval |
