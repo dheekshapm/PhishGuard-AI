@@ -35,6 +35,6 @@ docker stop phishguard-app && docker rm phishguard-app
 
 ### Manual Deployment Steps (Only After User Approval)
 1. Create a new Space on `https://huggingface.co/spaces` with **SDK: Docker** and **Hardware: CPU basic (free)**.
-2. Copy the minimal runtime files (`app.py`, `requirements.txt`, `Dockerfile`, `README.md`, `src/`, `models/`, `assets/`) — or push via Git/Jenkins Stage 10.
+2. Copy the minimal runtime files (`app.py`, `requirements.txt`, `Dockerfile`, `README.md`, `src/`, `models/`, `assets/`) — or push via Git/Jenkins Stage 11 (after Stage 10 Dependency Security Audit Gate).
 3. Ensure **no** `.env`, `mlruns.db`, `data/raw/`, or `data/processed/*.parquet` files are uploaded.
 4. Once built, verify all 6 tabs and note that local SQLite analytics reset if the free Space restarts.

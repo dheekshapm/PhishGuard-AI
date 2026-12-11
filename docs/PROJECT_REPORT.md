@@ -60,7 +60,7 @@ Covered across Spoofing, Tampering, Repudiation, Information Disclosure, Denial 
 2. **12-Factor Environment Configuration:** `.env.example` defines `STORE_RAW_URLS=false`, `MAX_URL_LENGTH=2048`, `MAX_BATCH_FILE_SIZE_MB=2`, `MAX_BATCH_ROWS=500`, and `MLFLOW_TRACKING_URI=sqlite:///mlruns.db`.
 3. **Jira Scrum Setup:** 3 Epics, 14 Stories, 3 Testing Tasks, and 1 Bug organized across Sprints 1–3 in `jira/backlog.csv` (`jira/JIRA_SETUP.md`).
    - `[SCREENSHOT PLACEHOLDER: Live Jira Scrum Board & Backlog imported from jira/backlog.csv]`
-4. **Jenkins CI/CD Setup:** 10-stage `Jenkinsfile` configured with credential bindings (`HF_TOKEN`, `HF_SPACE_ID`) and manual approval gate (`docs/JENKINS_SETUP.md`).
+4. **Jenkins CI/CD Setup:** 11-stage `Jenkinsfile` configured with Windows/Unix error propagation, pre-deployment `pip-audit` security gate, credential bindings (`HF_TOKEN`, `HF_SPACE_ID`), and manual approval gate (`docs/JENKINS_SETUP.md`).
    - `[SCREENSHOT PLACEHOLDER: Local Jenkins Pipeline Stage View]`
 
 ---

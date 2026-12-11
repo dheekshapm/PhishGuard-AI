@@ -37,15 +37,22 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             . ${VENV_DIR}/bin/activate
                             python -m pip install --upgrade pip
                             pip install -r requirements-dev.txt
+                            pip check
                         """
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
                             python -m pip install --upgrade pip
+                            if errorlevel 1 exit /b %errorlevel%
                             pip install -r requirements-dev.txt
+                            if errorlevel 1 exit /b %errorlevel%
+                            pip check
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
@@ -57,6 +64,7 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             . ${VENV_DIR}/bin/activate
                             ruff check src app.py tests
                             bandit -r src app.py -ll
@@ -64,8 +72,11 @@ pipeline {
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
                             ruff check src app.py tests
+                            if errorlevel 1 exit /b %errorlevel%
                             bandit -r src app.py -ll
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
@@ -77,13 +88,16 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             . ${VENV_DIR}/bin/activate
                             pytest tests/test_features.py tests/test_security.py tests/test_data_loader.py tests/test_database.py tests/test_explain.py -v --junitxml=unit-results.xml
                         """
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
                             pytest tests/test_features.py tests/test_security.py tests/test_data_loader.py tests/test_database.py tests/test_explain.py -v --junitxml=unit-results.xml
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
@@ -95,13 +109,16 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             . ${VENV_DIR}/bin/activate
                             pytest tests/test_etl.py tests/test_spark_etl.py tests/test_training_eval.py tests/test_app_integration.py -v --junitxml=integration-results.xml
                         """
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
                             pytest tests/test_etl.py tests/test_spark_etl.py tests/test_training_eval.py tests/test_app_integration.py -v --junitxml=integration-results.xml
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
@@ -113,13 +130,16 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             . ${VENV_DIR}/bin/activate
-                            python -c "from pathlib import Path; import json; assert Path('models/champion_pipeline.joblib').exists(); meta=json.loads(Path('models/model_metadata.json').read_text()); assert 'champion_model' in meta; print('Validated champion:', meta['champion_model'])"
+                            python -c "from pathlib import Path; import json; from src.predict import PhishGuardPredictor; assert Path('models/champion_pipeline.joblib').exists(); meta=json.loads(Path('models/model_metadata.json').read_text()); assert 'champion_model' in meta; pred=PhishGuardPredictor(); res=pred.predict_single('https://www.example.com', log_to_db=False); assert res['is_valid']; print('Validated champion:', meta['champion_model'], res['predicted_label'])"
                         """
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
-                            python -c "from pathlib import Path; import json; assert Path('models/champion_pipeline.joblib').exists(); meta=json.loads(Path('models/model_metadata.json').read_text()); assert 'champion_model' in meta; print('Validated champion:', meta['champion_model'])"
+                            if errorlevel 1 exit /b %errorlevel%
+                            python -c "from pathlib import Path; import json; from src.predict import PhishGuardPredictor; assert Path('models/champion_pipeline.joblib').exists(); meta=json.loads(Path('models/model_metadata.json').read_text()); assert 'champion_model' in meta; pred=PhishGuardPredictor(); res=pred.predict_single('https://www.example.com', log_to_db=False); assert res['is_valid']; print('Validated champion:', meta['champion_model'], res['predicted_label'])"
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
@@ -143,6 +163,7 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh """
+                            set -e
                             mkdir -p dist_hf/data/processed
                             cp app.py requirements.txt Dockerfile README.md LICENSE dist_hf/
                             cp -r src models assets dist_hf/
@@ -150,23 +171,59 @@ pipeline {
                         """
                     } else {
                         bat """
-                            if not exist dist_hf\\data\\processed mkdir dist_hf\\data\\processed
+                            if not exist dist_hf\\data\\processed (mkdir dist_hf\\data\\processed || exit /b 1)
                             copy app.py dist_hf\\
+                            if errorlevel 1 exit /b %errorlevel%
                             copy requirements.txt dist_hf\\
+                            if errorlevel 1 exit /b %errorlevel%
                             copy Dockerfile dist_hf\\
+                            if errorlevel 1 exit /b %errorlevel%
                             copy README.md dist_hf\\
+                            if errorlevel 1 exit /b %errorlevel%
                             copy LICENSE dist_hf\\
+                            if errorlevel 1 exit /b %errorlevel%
                             xcopy /E /I /Y src dist_hf\\src
+                            if errorlevel 1 exit /b %errorlevel%
                             xcopy /E /I /Y models dist_hf\\models
+                            if errorlevel 1 exit /b %errorlevel%
                             xcopy /E /I /Y assets dist_hf\\assets
+                            if errorlevel 1 exit /b %errorlevel%
                             copy data\\processed\\*.json dist_hf\\data\\processed\\
+                            if errorlevel 1 exit /b %errorlevel%
                         """
                     }
                 }
             }
         }
 
-        stage('10. Deploy to Hugging Face Spaces (Approved)') {
+        stage('10. Dependency Security Audit Gate') {
+            steps {
+                script {
+                    if (isUnix()) {
+                        sh """
+                            set -e
+                            . ${VENV_DIR}/bin/activate
+                            pip check
+                            pip-audit
+                            pip-audit -r dist_hf/requirements.txt
+                        """
+                    } else {
+                        bat """
+                            call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b %errorlevel%
+                            pip check
+                            if errorlevel 1 exit /b %errorlevel%
+                            pip-audit
+                            if errorlevel 1 exit /b %errorlevel%
+                            pip-audit -r dist_hf\\requirements.txt
+                            if errorlevel 1 exit /b %errorlevel%
+                        """
+                    }
+                }
+            }
+        }
+
+        stage('11. Deploy to Hugging Face Spaces (Approved)') {
             when {
                 anyOf {
                     branch 'main'
@@ -180,13 +237,16 @@ pipeline {
                     script {
                         if (isUnix()) {
                             sh """
+                                set -e
                                 . ${VENV_DIR}/bin/activate
                                 python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', commit_message='CI/CD Deploy Build ${IMAGE_TAG}')"
                             """
                         } else {
                             bat """
                                 call ${VENV_DIR}\\Scripts\\activate.bat
+                                if errorlevel 1 exit /b %errorlevel%
                                 python -c "from huggingface_hub import HfApi; import os; api=HfApi(token=os.environ['HF_TOKEN']); api.upload_folder(folder_path='dist_hf', repo_id=os.environ['HF_SPACE_ID'], repo_type='space', commit_message='CI/CD Deploy Build ${IMAGE_TAG}')"
+                                if errorlevel 1 exit /b %errorlevel%
                             """
                         }
                     }

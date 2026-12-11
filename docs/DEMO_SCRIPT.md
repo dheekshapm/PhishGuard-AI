@@ -31,4 +31,4 @@
   4. **Model Performance & Threat Intelligence:** Show actual validation/test charts and STRIDE/OWASP controls.
 
 ## 6. Testing, Security & CI/CD (1.5 min)
-- Run `pytest -v` and show `Jenkinsfile` (10 stages) and `Dockerfile` (non-root CPU build).
+- Run `pytest -v` and show `Jenkinsfile` (11 stages, including the pre-deploy `pip-audit` gate) and `Dockerfile` (non-root CPU build).

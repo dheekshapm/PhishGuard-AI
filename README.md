@@ -21,7 +21,7 @@ short_description: Static URL phishing detection with XGBoost/MLflow, SHAP XAI, 
 - **Batch CSV Analysis:** Validates uploaded `.csv` files (2 MB / 500 rows max), scores URLs in bulk, visualizes risk tiers, and exports formula-safe CSV reports.
 - **Live SQLite Star-Schema Dashboard:** Tracks total scans, risk distribution, daily trends, and anonymized history (SHA-256 hashes + domain groups; raw URLs are **not stored** by default).
 - **Reproducible Data & ML Pipeline:** Official **UCI PhiUSIIL** dataset (`CC BY 4.0`), domain-grouped 70/15/15 splits in **Apache Parquet**, **PySpark & SparkSQL** analytics, and 5-model comparison logged in **MLflow** with `@champion` Model Registry governance.
-- **DevSecOps Ready:** Pytest unit/integration tests, Ruff linting, Bandit security checks, 10-stage `Jenkinsfile`, and non-root `Dockerfile`.
+- **DevSecOps Ready:** Pytest unit/integration tests, Ruff linting, Bandit security checks, 11-stage `Jenkinsfile`, and non-root `Dockerfile`.
 
 ---
 
@@ -31,7 +31,7 @@ PhishGuard-AI/
 ├── app.py                  # Gradio enterprise dashboard (standalone inference)
 ├── MLproject               # MLflow Project entrypoints
 ├── Dockerfile              # CPU-only non-root container
-├── Jenkinsfile             # 10-stage CI/CD pipeline
+├── Jenkinsfile             # 11-stage CI/CD pipeline
 ├── requirements.txt        # Lean runtime inference dependencies
 ├── requirements-dev.txt    # Full dev, training, PySpark, MLflow & test deps
 ├── src/                    # Core config, ETL, PySpark, features, ML, XAI, DB, security

@@ -244,17 +244,9 @@ def build_model_performance_DataFrame(comparison_data: dict[str, Any]) -> pd.Dat
     return pd.DataFrame(rows)
 
 
-def create_app() -> gr.Blocks:
-    init_db(SQLITE_DB_PATH)
-    predictor = _get_predictor()
-    perf_bundle = load_model_performance_bundle()
-    comp_data = perf_bundle["comparison"]
-    meta_data = perf_bundle["metadata"]
-    val_report = perf_bundle["validation"]
-    spark_data = perf_bundle["spark"]
-    assets = perf_bundle["assets"]
-
-    theme = gr.themes.Base(
+def build_theme() -> gr.Theme:
+    """Build the enterprise dark-navy Gradio 6 theme."""
+    return gr.themes.Base(
         primary_hue=gr.themes.colors.blue,
         neutral_hue=gr.themes.colors.slate,
     ).set(
@@ -275,7 +267,18 @@ def create_app() -> gr.Blocks:
         button_primary_text_color="#FFFFFF",
     )
 
-    with gr.Blocks(title="PhishGuard AI – Threat Analysis Platform", theme=theme, css=CUSTOM_CSS) as demo:
+
+def create_app() -> gr.Blocks:
+    init_db(SQLITE_DB_PATH)
+    predictor = _get_predictor()
+    perf_bundle = load_model_performance_bundle()
+    comp_data = perf_bundle["comparison"]
+    meta_data = perf_bundle["metadata"]
+    val_report = perf_bundle["validation"]
+    spark_data = perf_bundle["spark"]
+    assets = perf_bundle["assets"]
+
+    with gr.Blocks(title="PhishGuard AI – Threat Analysis Platform") as demo:
         gr.HTML(
             """
             <div class="pg-header">
@@ -474,7 +477,7 @@ def create_app() -> gr.Blocks:
 - **Off-Domain Brand Impersonation:** Placing trusted brand names in subdomains or paths (e.g., `https://paypal.verify-session.example.net`) while the actual registered domain is attacker-controlled.
 - **IDN Homograph & Punycode (`xn--`):** Using lookalike Unicode characters encoded in Punycode to visually spoof legitimate domains.
 - **`@` Symbol & Percent-Encoding Obfuscation:** Using `@` in authority sections or heavy `%XX` encoding to confuse human readers.
-- **The HTTPS Misconception:** Over 26% of phishing URLs in the UCI PhiUSIIL dataset use `https://`. Free automated TLS certificates encrypt traffic in transit but **do not verify site trustworthiness**.
+- **The HTTPS Misconception:** Approximately 26.6% of `https://` URLs in the cleaned UCI PhiUSIIL dataset (`48,878` of `183,728`) are phishing. Free automated TLS certificates encrypt traffic in transit but **do not verify site trustworthiness**.
 
 #### 2. Credential Theft & Website Impersonation Risks
 Phishing URLs serve as the primary delivery vector for credential harvesting, MFA token relay (adversary-in-the-middle), OAuth consent abuse, and malware staging.
@@ -505,12 +508,12 @@ Phishing URLs serve as the primary delivery vector for credential harvesting, MF
 **PhishGuard AI** is a cloud-native, explainable machine learning platform built for **Cloud Product and Platform Engineering (`21IPE315P`)**.
 
 #### Architecture & Technology Stack
-- **Frontend:** Gradio (`5.x`) Enterprise Dark-Navy Dashboard + Plotly interactive charts
+- **Frontend:** Gradio (`6.x`) Enterprise Dark-Navy Dashboard + Plotly interactive charts
 - **Data Engineering:** Pandas, PyArrow (Apache Parquet), PySpark & SparkSQL (`local[*]`)
 - **Machine Learning & XAI:** Scikit-learn, XGBoost, Calibrated LinearSVC, SHAP (`TreeExplainer`)
 - **Experiment Tracking & Registry:** MLflow (`sqlite:///mlruns.db`, `@champion` alias, `MLproject`)
 - **Database:** SQLite normalized star schema (`fact_predictions`, `dim_date`, `dim_domain`, `dim_risk`, `dim_model`)
-- **DevOps & Quality:** Pytest, Ruff, Bandit, Jenkins 10-stage CI/CD, Docker, Hugging Face Spaces
+- **DevOps & Quality:** Pytest, Ruff, Bandit, Jenkins 11-stage CI/CD, Docker, Hugging Face Spaces
 
 #### Official Dataset Provenance
 - **Source:** [UCI Machine Learning Repository – PhiUSIIL Phishing URL Dataset]({UCI_SOURCE_URL})
@@ -529,7 +532,8 @@ Phishing URLs serve as the primary delivery vector for credential harvesting, MF
 #### Known Limitations
 1. **Static URL Analysis Only:** PhishGuard AI inspects only URL strings; it does not fetch HTML/DOM content, WHOIS age, or live certificates.
 2. **Dataset Protocol Distribution:** In UCI PhiUSIIL, HTTP URLs are heavily skewed toward phishing while legitimate samples are predominantly root `https://` URLs; real-world HTTP intranet/legacy sites may score higher.
-3. **Ephemeral Free-Tier Storage:** Local SQLite persistence resets when a free Hugging Face Space restarts.
+3. **External Dataset Generalization (Without Retraining):** On `9,043` non-overlapping URLs from `DatasetWebFraudDetection` (`4,925` phishing, `4,118` legitimate), the champion achieved `99.07%` phishing recall (`TP=4,879`, `FN=46`) but `54.22%` accuracy (`FPR=0.9942`, `ROC-AUC=0.4980`) due to covariate shift on legitimate deep-path/HTTP URLs (`3.80` avg slashes, `47.35%` HTTPS).
+4. **Ephemeral Free-Tier Storage:** Local SQLite persistence resets when a free Hugging Face Space restarts.
                     """
                 )
 
@@ -540,4 +544,10 @@ if __name__ == "__main__":
     app = create_app()
     host = os.getenv("APP_HOST", "127.0.0.1")
     port = int(os.getenv("APP_PORT", "7860"))
-    app.launch(server_name=host, server_port=port, show_error=True)
+    app.launch(
+        server_name=host,
+        server_port=port,
+        show_error=True,
+        theme=build_theme(),
+        css=CUSTOM_CSS,
+    )

@@ -9,7 +9,7 @@ This document maps all five units of **Cloud Product and Platform Engineering (`
 | | 12-Factor App principles | **Implemented** | `.env.example`, `src/config.py`, stateless predictor, explicit `requirements.txt`, port binding (`7860`) |
 | | GitHub & version control | **Implemented** | `.gitignore`, `.github/PULL_REQUEST_TEMPLATE.md`, branching & commit conventions in `README.md` |
 | | Docker containerization | **Implemented** | `Dockerfile` (non-root `appuser`, healthcheck), `.dockerignore` |
-| | Jenkins CI/CD & automated testing | **Implemented** | 10-stage `Jenkinsfile`, `tests/` Pytest unit & integration suite, `docs/JENKINS_SETUP.md` |
+| | Jenkins CI/CD & automated testing | **Implemented** | 11-stage `Jenkinsfile` (with pre-deploy `pip-audit` gate), `tests/` Pytest unit & integration suite, `docs/JENKINS_SETUP.md` |
 | **Unit 2: Data Engineering Fundamentals** | Python, Pandas & DataFrames | **Implemented** | `src/data_loader.py`, `src/etl.py`, `src/features.py` |
 | | Apache Parquet columnar storage | **Implemented** | `data/processed/{cleaned_urls,train,val,test}.parquet` |
 | | PySpark & SparkSQL | **Implemented** | `src/spark_etl.py` (`SparkSession`, DataFrames, SparkSQL views & aggregations) |

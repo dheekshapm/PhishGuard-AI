@@ -26,10 +26,11 @@ PhishGuard AI is an educational defensive URL analysis prototype (CPPE Unit 5). 
 - **A03 Injection:** Parameterized SQL queries, strict scheme allowlist (`http`, `https` only—blocks `javascript:`, `data:`, `file:`), HTML escaping, and CSV formula prefix escaping.
 - **A04 Insecure Design:** Zero-crawl static architecture eliminates SSRF and drive-by malware risk completely.
 - **A05 Security Misconfiguration:** Minimal Docker image (`python:3.12-slim`), `.dockerignore` strips tests/raw data/secrets, `.env.example` documents safe defaults.
-- **A06 Vulnerable and Outdated Components:** `bandit -r src app.py -ll` and `pip-audit` included in `requirements-dev.txt` and CI checks.
+- **A06 Vulnerable and Outdated Components:** `bandit -r src app.py -ll` and `pip-audit` included in `requirements-dev.txt` and CI checks, enforced by the Stage 10 `Dependency Security Audit Gate` in `Jenkinsfile`.
 
 ---
 
 ## 4. Residual Limitations
 - Free-tier Hugging Face Spaces do not provide built-in user authentication; public Spaces are accessible to anyone with the URL (mitigated by zero raw-URL storage).
 - Static lexical analysis cannot inspect post-redirect landing pages, JavaScript obfuscation, or live page DOM content.
+- **External Dataset Generalization:** Evaluated without retraining on `9,043` non-overlapping URLs from `DatasetWebFraudDetection` (`4,925` phishing, `4,118` legitimate), the champion achieved `99.07%` phishing recall (`TP=4,879`, `FN=46`) but `54.22%` accuracy (`FPR=0.9942`, `ROC-AUC=0.4980`) due to covariate shift on legitimate deep-path and HTTP URLs.

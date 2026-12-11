@@ -45,13 +45,14 @@ docker run -d --name phishguard-jenkins -p 8080:8080 -p 50000:50000 \
 ## 5. Pipeline Stages Overview (`Jenkinsfile`)
 1. **Source Code Checkout** (`checkout scm`)
 2. **Environment Setup** (isolated `.venv-ci`)
-3. **Dependency Installation** (`requirements-dev.txt`)
+3. **Dependency Installation** (`requirements-dev.txt` + `pip check`)
 4. **Code Quality & Security Checks** (`ruff check`, `bandit -r src app.py -ll`)
 5. **Unit Testing** (`pytest` unit suite with JUnit XML output)
 6. **Integration Testing** (`pytest` ETL, PySpark, MLflow, and UI handler tests)
-7. **Model Artifact Validation** (verifies `models/champion_pipeline.joblib` and `models/model_metadata.json`)
+7. **Model Artifact Validation** (verifies `models/champion_pipeline.joblib`, `models/model_metadata.json`, and sample inference)
 8. **Docker Image Build** (`docker build -t phishguard-ai:<BUILD_NUMBER> .`)
 9. **Deployment Preparation** (stages lean `dist_hf/` bundle)
-10. **Deploy to Hugging Face Spaces (Approved)** (requires manual Jenkins `input` approval on `main` branch + `HF_TOKEN` / `HF_SPACE_ID` credentials)
+10. **Dependency Security Audit Gate** (`pip check`, `pip-audit`, and `pip-audit -r dist_hf/requirements.txt` blocking deployment on any vulnerabilities)
+11. **Deploy to Hugging Face Spaces (Approved)** (requires manual Jenkins `input` approval on `main` branch + `HF_TOKEN` / `HF_SPACE_ID` credentials)
 
 > **Verification Note:** Do not mark the Jenkins pipeline as executed/passed until you actually run a build inside your local Jenkins instance and observe all stages pass.
