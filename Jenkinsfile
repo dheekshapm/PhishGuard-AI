@@ -13,6 +13,14 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    parameters {
+        booleanParam(
+            name: 'DEPLOY_TO_HF',
+            defaultValue: false,
+            description: 'CI-only mode when false (runs Stages 1-9, records/archives pip-audit, marks UNSTABLE on findings). CD mode when true (enforces blocking Stage 10 gate before Stage 11 Hugging Face deploy).'
+        )
+    }
+
     stages {
         stage('1. Source Code Checkout') {
             steps {
@@ -208,25 +216,69 @@ pipeline {
         stage('10. Dependency Security Audit Gate') {
             steps {
                 script {
+                    int envAuditRc = 1
+                    int distAuditRc = 1
+
                     if (isUnix()) {
                         sh """
                             set -e
                             . ${VENV_DIR}/bin/activate
                             pip check
-                            pip-audit
-                            pip-audit -r dist_hf/requirements.txt
+                            pip freeze > ci-packages-freeze.txt
                         """
+                        envAuditRc = sh(returnStatus: true, script: """
+                            . ${VENV_DIR}/bin/activate
+                            set +e
+                            pip-audit --desc > pip-audit-env-report.txt 2>&1
+                            AUDIT_RC=\$?
+                            cat pip-audit-env-report.txt
+                            exit \$AUDIT_RC
+                        """)
+                        distAuditRc = sh(returnStatus: true, script: """
+                            . ${VENV_DIR}/bin/activate
+                            set +e
+                            pip-audit --desc -r dist_hf/requirements.txt > pip-audit-dist-report.txt 2>&1
+                            AUDIT_RC=\$?
+                            cat pip-audit-dist-report.txt
+                            exit \$AUDIT_RC
+                        """)
                     } else {
                         bat """
                             call ${VENV_DIR}\\Scripts\\activate.bat
                             if errorlevel 1 exit /b %errorlevel%
                             pip check
                             if errorlevel 1 exit /b %errorlevel%
-                            pip-audit
-                            if errorlevel 1 exit /b %errorlevel%
-                            pip-audit -r dist_hf\\requirements.txt
+                            pip freeze > ci-packages-freeze.txt
                             if errorlevel 1 exit /b %errorlevel%
                         """
+                        envAuditRc = bat(returnStatus: true, script: """
+                            call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b 99
+                            pip-audit --desc > pip-audit-env-report.txt 2>&1
+                            set AUDIT_RC=%errorlevel%
+                            type pip-audit-env-report.txt
+                            exit /b %AUDIT_RC%
+                        """)
+                        distAuditRc = bat(returnStatus: true, script: """
+                            call ${VENV_DIR}\\Scripts\\activate.bat
+                            if errorlevel 1 exit /b 99
+                            pip-audit --desc -r dist_hf\\requirements.txt > pip-audit-dist-report.txt 2>&1
+                            set AUDIT_RC=%errorlevel%
+                            type pip-audit-dist-report.txt
+                            exit /b %AUDIT_RC%
+                        """)
+                    }
+
+                    if (envAuditRc != 0 || distAuditRc != 0) {
+                        if (params.DEPLOY_TO_HF) {
+                            error("BLOCKING SECURITY GATE FAILED: pip-audit did not pass (env rc=${envAuditRc}, dist rc=${distAuditRc}). Public deployment to Hugging Face Spaces is blocked.")
+                        } else {
+                            catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                                error("CI Dependency Audit FAILED (env rc=${envAuditRc}, dist rc=${distAuditRc}). Vulnerabilities remain; marking build UNSTABLE. See archived pip-audit reports.")
+                            }
+                        }
+                    } else {
+                        echo "Dependency security audit passed with 0 vulnerabilities across CI environment and dist_hf/requirements.txt."
                     }
                 }
             }
@@ -234,9 +286,12 @@ pipeline {
 
         stage('11. Deploy to Hugging Face Spaces (Approved)') {
             when {
-                anyOf {
-                    branch 'main'
-                    expression { env.GIT_BRANCH == 'origin/main' || env.GIT_BRANCH == 'main' }
+                allOf {
+                    expression { return params.DEPLOY_TO_HF }
+                    anyOf {
+                        branch 'main'
+                        expression { env.GIT_BRANCH == 'origin/main' || env.GIT_BRANCH == 'main' }
+                    }
                 }
             }
             steps {
@@ -267,6 +322,7 @@ pipeline {
     post {
         always {
             junit allowEmptyResults: true, testResults: '*-results.xml'
+            archiveArtifacts allowEmptyArchive: true, artifacts: '*-results.xml, pip-audit-*.txt, ci-packages-freeze.txt, dist_hf/requirements.txt, dist_hf/README.md, models/model_metadata.json, models/model_comparison.json, data/processed/validation_report.json, data/processed/spark_analytics.json'
         }
     }
 }
